@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- ReBuzz here is built on .NET 10 (its BuzzGUI.Interfaces depends on
+         System.Runtime / System.ObjectModel 10.0.0.0). A net8.0 project can't
+         reference it (CS1705), so the machine must target the same framework. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <!-- DLL filename MUST end in ".NET.dll" for ReBuzz to load it as managed.
+         Library name in songs = filename minus ".NET.dll" = "Pedal Stem Writer". -->
+    <AssemblyName>Pedal Stem Writer.NET</AssemblyName>
+    <RootNamespace>PedalStemWriter</RootNamespace>
+
+    <!-- ── Mandatory deployment rule for every managed machine ──
+         ReBuzz only needs the .dll at runtime; .pdb and .deps.json are unused
+         and must not be deployed to C:\Program Files\ReBuzz. -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+
+  <!-- ReBuzz SDK assemblies. Both the Buzz.MachineInterface AND BuzzGUI.Interfaces
+       namespaces live in BuzzGUI.Interfaces.dll (one assembly covers both — see
+       Build §6.4). Global lives in BuzzGUI.Common. Reference them but do NOT copy
+       them locally (Private=false) — the host already has them loaded; copying
+       risks version skew. Do not reference ReBuzz.exe: it isn't a referenceable
+       managed assembly ("bad image, no metadata"). Adjust HintPath to your install. -->
+  <ItemGroup>
+    <Reference Include="BuzzGUI.Interfaces">
+      <HintPath>C:\Program Files\ReBuzz\BuzzGUI.Interfaces.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BuzzGUI.Common">
+      <HintPath>C:\Program Files\ReBuzz\BuzzGUI.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Deploy only the DLL to the Effects gear folder after build. -->
+  <Target Name="DeployToReBuzz" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetDir)$(AssemblyName).dll"
+          DestinationFolder="C:\Program Files\ReBuzz\Gear\Effects"
+          SkipUnchangedFiles="false" />
+  </Target>
+
+</Project>
